@@ -25,6 +25,3 @@ CREATE INDEX idx_prescription_detail_prescription
     ON prescription_detail(prescription_id, therapeutic_regimen_id, therapeutic_line_id);
 
 select initstockmovementbatch();
-
-LF
-Ln 23, Col 90

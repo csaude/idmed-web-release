@@ -1,43 +1,34 @@
-# iDMED (v1.9.0)
+# iDMED (v2.1.0)
 
 ## Funcionalidades e Formulários
 
-### Módulo de Gestão de Utentes
-#### Gestão de Utentes
- - **Actualização dos Dados do Utente através do PDS** - *Ticket 4205*
- - **Erro ao actualizar o UUID do utente** - *Ticket 4236*
- 
-#### Gestão de prescrições e dispensas
- - **Dispensas pediátricas de medicamentos não reflectem no SESP** - *Ticket 4167*
- 
-### Módulo de Relatórios
-#### Relatório MMIA
-- **Revisão do indicador PrEP no MMIA**  - *Ticket #4243*
-
 ### Módulo de Stock
-#### Inventário de Medicamentos
-- **O sistema não aceita trocar a data de abertura do inventário**  - *Ticket #4268*
+#### Inventário de Stock
+- **Anomalia no processo de inventário do iDMED para utilizadores não administradores - Ticket #4418**
+- **Anomalia na abertura do formulário de Inventário - Ticket #4488**
 
-### Módulo de Migração de Dados
-#### Migração de dados do iDART para o iDMED
-- **Optimização do processo de migração de dados do iDART para o iDMED**  - *Ticket #4123*
- 
+### Módulo de Gestão de Prescrições e Dispensas
+#### Histórico clínico
+- **Problemas na mudança de histórico clínico início para manutenção após uma dispesa - Ticket #4444**
+
+### Módulo de Relatórios
+#### Histórico de Levantamentos
+- **Tipo de dispensa "Dispensa Anual" não é apresentado nos resultados do relatório - Ticket #4419**
+
+### Formulário de Login
+#### Alteração de Logos
+- **Alteração do logo da PEPFAR na tela de Login**
+
+### Outros
+#### Melhorias de Segurança da Aplicação
+- **Remoção de credenciais padrão da aplicação para um ficheiro isolado fora da aplicação**
+
 ---
-
-## Documentos
-
-### Notas da Release
-- **DMED - 1.9.0 Release Notes_December_2025**
-
 
 #### Guia de instalação:
-- **iDMED_Guia_Instalação_1.9.0**
-
-### Documentos de Requisitos iDMED_Web
-- **iiDMED_PAT_007_Sincronização_Dados_Utentes_v1.1**
+- Copia o ficheiro idmed-backend.war para [Directório de Instalação]/csaude-idmed-current/app/backend/build
   
 ---
-
 
 ## Instalação
 
@@ -100,27 +91,28 @@ DB_URL=jdbc:postgresql://db:5432/idmed
 ### Para uma **Nova Instalação**
 
 ```sh
-$ docker-compose --env-file .env up -d db && docker-compose logs -f
+$ docker compose --env-file .env up -d db && docker compose logs -f
+
 # Verifique se a mensagem a seguir é ilustrada "PostgreSQL init process complete; ready for start up."
+$ docker compose --env-file .env run --rm initscript
 
-$ docker-compose --env-file .env run --rm initscript
 # Verifique se a mensagem a seguir é ilustrada "DATABASE CREATED." ou "DATABASES ALREADY EXISTS "
+$ docker compose --env-file .env run --rm initializationscript
+$ docker compose --env-file .env down && docker compose --env-file .env up -d frontendserver && docker compose logs -f
 
-$ docker-compose --env-file .env run --rm initializationscript
-$ docker-compose --env-file .env down && docker-compose up -d frontendserver && docker-compose logs -f
 # Verifique se o iDMED esta em execução
+$ docker compose --env-file .env run --rm initdbscript
+$ docker compose --env-file .env run --rm initbucardoscript
 
-$ docker-compose --env-file .env run --rm initdbscript
-$ docker-compose --env-file .env run --rm initbucardoscript
 # Verifique se a base de dados e schema "bucardo" foram criados
+$ docker compose --env-file .env up -d bucardo && docker compose logs -f
 
-$ docker-compose --env-file .env up -d bucardo && docker-compose logs -f
 # Verifique se a sincronizacao com "bucardo" esta em execução
 
-$ docker-compose down && docker-compose --env-file .env up -d frontendserver && docker-compose logs -f
+$ docker-compose down && docker compose --env-file .env up -d frontendserver && docker compose logs -f
 # Verifique se o iDMED esta em execução
 
-$ docker-compose --env-file .env up -d bucardo && docker-compose logs -f
+$ docker compose --env-file .env up -d bucardo && docker compose logs -f
 # Verifique se a sincronização com "bucardo" está em execução
 ```
 ---
@@ -138,25 +130,25 @@ http://[localhost/COLOCAR_IP]:5000
 Primeiro, precisamos garantir que o serviço de base de dados seja o unico em execução.
 
 ```sh
-$ docker-compose down && docker-compose --env-file .env up -d db && docker-compose logs -f
+$ docker compose down && docker compose --env-file .env up -d db && docker compose logs -f
 # Verifique se a mensagem a seguir é ilustrada "PostgreSQL init process complete; ready for start up."
 ```
 
 ### 2. Efectue o backup da base de dados do iDMED
 ```sh
-$ docker-compose --env-file .env run --rm backupscript
+$ docker compose --env-file .env run --rm backupscript
 # Verifique se o backup esta em execução
 ```
 
 ### 3. Execução do Serviço iDMED
 ```sh
-$ docker-compose --env-file .env run --rm updatescript
+$ docker compose --env-file .env run --rm updatescript
 # Actualização da database idmed to para a versão 1.9.0
 
-$ docker-compose down && docker-compose --env-file .env up -d backendserver && docker-compose logs -f
+$ docker compose down && docker compose --env-file .env up -d backendserver && docker compose logs -f
 # Verifique se a mensagem a seguir é ilustrada  "Grails application running at http://localhost:8884 in environment: production"
 
-$ docker-compose down && docker-compose --env-file .env up -d frontendserver && docker-compose logs -f
+$ docker compose down && docker compose --env-file .env up -d frontendserver && docker compose logs -f
 # Verifique se o serviço "iDMED" esta em execução
 ```
 
@@ -171,13 +163,13 @@ http://[localhost/COLOCAR_IP]:5000
 
 ### 1. Inicialização do Bucardo
 ```sh
-$ docker-compose --env-file .env run --rm initbucardoscript
+$ docker compose --env-file .env run --rm initbucardoscript
 # Verifique se a base de dados "bucardo" existe
 
-$ docker-compose --env-file .env run --rm bucardosyncdatascript
+$ docker compose --env-file .env run --rm bucardosyncdatascript
 # Verifique se o envio de dados para o servidor provincial executou com sucesso
 
-$ docker-compose --env-file .env up -d bucardo && docker-compose logs -f
+$ docker compose --env-file .env up -d bucardo && docker-compose logs -f
 # Verifique se o serviço "bucardo" está em execução
 ```
 
@@ -209,7 +201,7 @@ root@:/# tail -f /var/log/bucardo/log.bucardo
 
 ### Verificação do Serviço de Réplica Lógica
 ```sh
-$ docker-compose logs -f
+$ docker compose logs -f
 ```
 Se encontrar os seguintes erros, siga os procedimentos:
 
@@ -235,6 +227,16 @@ Se encontrar os seguintes erros, siga os procedimentos:
 Se o erro persistir, contacte o helpDesk e envie a mensagem ilustrada *PID 25860* para o suporte
 
 
+## Actualização de variáveis padrão de Segurança no ficheiro .env e base de dados
+
+### Troca a senha default do Postgres (POSTGRES_PASSWORD no .env) por uma senha aleatória e, na MESMA transacção, actualiza a senha dos utilizadores iDMED, admin e Admin (os que existirem).
+
+#### Esta operação deve ser realizada exclusivamente pelo pessoal responsável pelos sistemas do parceiro.
+$ sh rotate-db-password.sh --dry-run    # só valida e mostra o plano
+$ sh rotate-db-password.sh              # executa a alteracao
+$ sh rotate-db-password.sh --no-restart
+
 ## Licença
 **CSAUDE**
+
 
