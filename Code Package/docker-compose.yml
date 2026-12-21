@@ -186,7 +186,7 @@ services:
       - chmod 777 /usr/src/idmed/idmed-backend.war && java -jar /usr/src/idmed/idmed-backend.war
 
   frontendserver:
-    image: hub.csaude.org.mz/idmed/idmed_frontend:1.5.0
+    image: hub.csaude.org.mz/idmed/idmed_frontend:latest
     ports:
       - "5000:80"
     depends_on:
